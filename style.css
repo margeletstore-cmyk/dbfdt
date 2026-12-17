@@ -1,0 +1,949 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&family=Press+Start+2P&display=swap");
+
+:root {
+  /* the face the characters are set in, read by the script */
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* the sky round the frame: the scene's ground with its own glow over it,
+     so the frame's edge never shows */
+  --sky: #06080f;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+}
+
+/* The window, the frame as large as fits in its middle (the script sizes
+   it). */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.stage > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage > canvas[data-in] {
+  opacity: 0.82;
+}
+
+.stage::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.2) 1px, transparent 1.45px) 0 0 / 8px 8px,
+    linear-gradient(180deg, rgba(4, 6, 14, 0.82), rgba(4, 6, 14, 0.76)),
+    var(--database-image, linear-gradient(#06080f, #06080f));
+  background-position: 0 0, center, center;
+  background-size: 8px 8px, cover, cover;
+  background-repeat: repeat, no-repeat, no-repeat;
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.stage--database::before {
+  opacity: 1;
+}
+
+.stage--database > canvas:first-child {
+  opacity: 0;
+}
+
+.stage--database[data-game="standoff2"] {
+  --database-image: url("assets/standoff2.jpg");
+}
+
+.stage--database[data-game="pubgmobile"] {
+  --database-image: url("assets/PUBG.jpg");
+}
+
+.stage--database[data-game="blackrussia"] {
+  --database-image: url("assets/blackrussia.jfif");
+}
+
+.app-shell {
+  --page-gutter: clamp(10px, 1.8vw, 18px);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 48px);
+  padding-inline: var(--page-gutter);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 185, 255, 0.3) transparent;
+}
+
+.app-view {
+  flex: 1 0 auto;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  gap: 24px;
+}
+
+.app-view--home {
+  align-content: start;
+}
+
+.app-view--database {
+  align-content: start;
+}
+
+.stage--database .brand-strip {
+  display: none;
+}
+
+.stage--database .app-shell {
+  padding-top: var(--page-gutter);
+}
+
+.app-view--home .home-view {
+  margin-top: clamp(150px, 18vh, 220px);
+}
+
+.brand-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 54px);
+  min-height: 128px;
+  padding: 8px 0 2px;
+}
+
+.brand-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  opacity: 0.96;
+  pointer-events: none;
+  image-rendering: auto;
+}
+
+.brand-mark-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(96px, 11vw, 128px);
+  height: clamp(96px, 11vw, 128px);
+}
+
+.brand-mark-wrap::after {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: logo-interference 7.1s steps(1, end) infinite;
+}
+
+.brand-mark-wrap--huawei::after {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22%, rgba(255, 255, 255, 0.72) 22% 24%, transparent 24% 43%),
+    linear-gradient(90deg, transparent 0 10%, rgba(255, 73, 113, 0.8) 10% 72%, transparent 72%);
+}
+
+.brand-mark-wrap--arrows::after {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22%, rgba(255, 255, 255, 0.72) 22% 24%, transparent 24% 43%),
+    linear-gradient(90deg, transparent 0 10%, rgba(85, 178, 255, 0.8) 10% 72%, transparent 72%);
+  animation-delay: 1.2s;
+}
+
+.brand-mark--huawei {
+  filter: drop-shadow(0 0 5px rgba(255, 54, 91, 0.72));
+  animation: huawei-glow 3.4s ease-in-out infinite alternate, logo-flicker 7.1s steps(1, end) infinite;
+}
+
+.brand-mark--arrows {
+  filter: drop-shadow(0 0 5px rgba(65, 151, 255, 0.8));
+  animation: arrow-glow 3.8s ease-in-out infinite alternate, logo-flicker 7.1s steps(1, end) 1.2s infinite;
+}
+
+@keyframes huawei-glow {
+  from { filter: drop-shadow(0 0 4px rgba(255, 54, 91, 0.48)); }
+  to { filter: drop-shadow(0 0 12px rgba(255, 75, 112, 0.95)); }
+}
+
+@keyframes arrow-glow {
+  from { filter: drop-shadow(0 0 4px rgba(65, 151, 255, 0.5)); }
+  to { filter: drop-shadow(0 0 12px rgba(85, 173, 255, 0.95)); }
+}
+
+@keyframes logo-flicker {
+  0%, 89%, 100% { opacity: 0.96; transform: translateX(0); }
+  89.3% { opacity: 0.32; transform: translateX(-2px) skewX(-1deg); }
+  89.7% { opacity: 1; transform: translateX(3px) skewX(1deg); }
+  90.1% { opacity: 0.5; transform: translateX(-1px); }
+  90.5% { opacity: 0.96; transform: translateX(0); }
+}
+
+@keyframes logo-interference {
+  0%, 89%, 100% { opacity: 0; clip-path: inset(0); transform: translateX(0); }
+  89.3% { opacity: 0.95; clip-path: inset(20% 0 66%); transform: translateX(-5px); }
+  89.7% { opacity: 0.72; clip-path: inset(62% 0 25%); transform: translateX(4px); }
+  90.1% { opacity: 0.9; clip-path: inset(42% 0 47%); transform: translateX(-2px); }
+  90.5% { opacity: 0; clip-path: inset(0); transform: translateX(0); }
+}
+
+.home-view {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--page-gutter);
+}
+
+.game-card,
+.account-card,
+.database-header,
+.empty-state {
+  border: 1px solid rgba(190, 207, 255, 0.18);
+  background: linear-gradient(145deg, rgba(28, 37, 68, 0.76), rgba(11, 15, 29, 0.76));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+.game-card {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(150px, 20vh, 190px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 30px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+  clip-path: polygon(
+    0 8px, 8px 8px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+  color: #eef2ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.045) 0.75px, transparent 1.3px) 0 0 / 9px 9px,
+    linear-gradient(180deg, rgba(8, 11, 22, 0.48), rgba(8, 11, 22, 0.78)),
+    var(--game-image);
+  background-position: 0 0, center, center;
+  background-size: 8px 8px, cover, cover;
+  background-repeat: repeat, no-repeat, no-repeat;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.game-card[data-game="standoff2"] {
+  --game-image: url("assets/standoff2.jpg");
+}
+
+.game-card[data-game="pubgmobile"] {
+  --game-image: url("assets/PUBG.jpg");
+}
+
+.game-card[data-game="blackrussia"] {
+  --game-image: url("assets/blackrussia.jfif");
+}
+
+.game-card--appgallery {
+  --game-image: linear-gradient(145deg, rgba(18, 23, 40, 0.96), rgba(5, 7, 14, 0.98));
+  grid-column: 1 / -1;
+  min-height: clamp(100px, 13vh, 130px);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background:
+    radial-gradient(circle, rgba(255, 53, 80, 0.72) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    radial-gradient(ellipse at center, rgba(255, 53, 80, 0.18), transparent 65%),
+    var(--game-image);
+  background-position: 0 0, center, center;
+  background-size: 8px 8px, cover, cover;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+.game-card--appgallery .game-card__name {
+  font-size: clamp(16px, 2vw, 24px);
+  text-align: center;
+}
+
+.game-card__name {
+  position: relative;
+  z-index: 1;
+  font-family: "Press Start 2P", var(--font-mono);
+  font-size: clamp(9px, 1vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.storage-error {
+  margin: 18px 0 0;
+  color: #ff9aab;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.database-view {
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.database-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  width: 100%;
+  padding: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.18) 1px, transparent 1.45px) 0 0 / 8px 8px,
+    linear-gradient(145deg, rgba(21, 30, 55, 0.92), rgba(7, 10, 20, 0.96));
+}
+
+.database-header h1 {
+  flex: 1;
+  margin: 0;
+  color: #eef2ff;
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.8vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.account-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  margin: -6px 0 12px;
+  color: rgba(213, 222, 245, 0.8);
+  font-size: 12px;
+}
+
+.account-sort__select {
+  width: min(280px, 65vw);
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(190, 207, 255, 0.22);
+  border-radius: 0;
+  background: rgba(14, 20, 37, 0.9);
+  color: #edf2ff;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.icon-button,
+.primary-button,
+.secondary-button,
+.spend-button,
+.card-action,
+.expiry-option {
+  border: 1px solid rgba(190, 207, 255, 0.22);
+  color: #edf2ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.18) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(14, 20, 37, 0.9);
+}
+
+.back-arrow {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 20px;
+  color: #eef2ff;
+}
+
+.back-arrow::before {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  box-shadow:
+    -4px 4px currentColor,
+    -8px 8px currentColor,
+    -4px 12px currentColor,
+    0 16px currentColor;
+  content: "";
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary-button {
+  border-color: rgba(150, 177, 255, 0.42);
+  background:
+    radial-gradient(circle, rgba(224, 231, 255, 0.2) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    linear-gradient(135deg, rgba(73, 105, 207, 0.94), rgba(75, 58, 158, 0.94));
+}
+
+.secondary-button {
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.18) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(14, 20, 37, 0.9);
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.icon-button:hover,
+.card-action:hover,
+.spend-button:hover:not(:disabled) {
+  filter: brightness(1.16);
+}
+
+.account-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 12px;
+}
+
+.database-view > .storage-error {
+  width: 100%;
+  margin: 18px 0 0;
+}
+
+.account-card,
+.empty-state {
+  padding: clamp(16px, 3vw, 22px);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.16) 1px, transparent 1.45px) 0 0 / 8px 8px,
+    linear-gradient(145deg, rgba(19, 28, 51, 0.94), rgba(6, 9, 18, 0.97));
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+}
+
+.account-card:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+.account-card {
+  color: #edf2ff;
+}
+
+.database-view .account-card {
+  padding: 12px 14px;
+}
+
+.account-card__header,
+.account-card__data,
+.account-card__actions,
+.spend-actions,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-card__header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.account-card__title {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.account-login {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-login:focus-visible {
+  outline: 1px dashed rgba(190, 207, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.copy-feedback {
+  color: #aebeff;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.copy-feedback:empty {
+  display: none;
+}
+
+.copy-feedback--error {
+  color: #ff9aab;
+}
+
+.account-password {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(223, 230, 248, 0.78);
+  font: inherit;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.account-password:hover {
+  color: #f0f3ff;
+}
+
+.account-card__actions {
+  flex-shrink: 0;
+}
+
+.card-action,
+.spend-button {
+  min-height: 30px;
+  padding: 0 9px;
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.16) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(12, 17, 31, 0.94);
+  font-size: 11px;
+}
+
+.card-action--danger {
+  color: #ffb4c0;
+}
+
+.account-card__data {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 20px;
+  margin-bottom: 8px;
+  color: rgba(211, 221, 246, 0.78);
+  font-size: 12px;
+}
+
+.expiry-field[hidden] {
+  display: none;
+}
+
+.account-card__data strong {
+  color: #f0f3ff;
+  font-weight: 500;
+}
+
+.account-expiry--expired {
+  color: #ff9aab !important;
+}
+
+.spend-actions {
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(190, 207, 255, 0.2);
+}
+
+.spend-actions--gold {
+  gap: 8px;
+}
+
+.spend-input {
+  width: min(100%, 160px);
+  min-width: 100px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(145, 171, 255, 0.3);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.14) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(12, 17, 31, 0.94);
+  color: #eef2ff;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.spend-input:focus {
+  border-color: rgba(165, 190, 255, 0.75);
+  outline: none;
+}
+
+.spend-button {
+  border-color: rgba(145, 171, 255, 0.24);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.18) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(28, 39, 72, 0.85);
+  color: #dce5ff;
+}
+
+.spend-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: rgba(214, 223, 245, 0.72);
+  text-align: center;
+}
+
+.account-dialog {
+  width: min(100% - 28px, 500px);
+  max-height: min(90dvh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(190, 207, 255, 0.25);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.14) 1px, transparent 1.45px) 0 0 / 8px 8px,
+    linear-gradient(145deg, rgba(22, 29, 51, 0.98), rgba(9, 12, 23, 0.98));
+  color: #eef2ff;
+  font-family: var(--font-mono);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+
+.account-dialog::backdrop {
+  background: rgba(3, 5, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.account-form {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 5vw, 28px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialog-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.account-form label {
+  display: grid;
+  gap: 8px;
+  color: rgba(213, 222, 245, 0.8);
+  font-size: 13px;
+}
+
+.account-form input,
+.account-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(190, 207, 255, 0.2);
+  border-radius: 0;
+  outline: none;
+  background: rgba(1, 3, 10, 0.4);
+  color: #f1f4ff;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.account-form textarea {
+  min-height: 76px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.account-form input:focus,
+.account-form textarea:focus {
+  border-color: rgba(158, 183, 255, 0.72);
+}
+
+.account-form [hidden] {
+  display: none;
+}
+
+.game-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.game-fields:empty {
+  display: none;
+}
+
+.game-field--wide {
+  grid-column: 1 / -1;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+
+.form-row--single {
+  grid-template-columns: 1fr;
+}
+
+.expiry-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: rgba(213, 222, 245, 0.8);
+  font-size: 13px;
+}
+
+.expiry-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.expiry-option {
+  min-height: 40px;
+  padding: 0 8px;
+  border-color: rgba(190, 207, 255, 0.22);
+  background:
+    radial-gradient(circle, rgba(171, 194, 255, 0.16) 1px, transparent 1.45px) 0 0 / 7px 7px,
+    rgba(14, 20, 37, 0.9);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.expiry-option[aria-pressed="true"] {
+  border-color: rgba(150, 177, 255, 0.62);
+  background:
+    radial-gradient(circle, rgba(224, 231, 255, 0.22) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    linear-gradient(135deg, rgba(73, 105, 207, 0.94), rgba(75, 58, 158, 0.94));
+}
+
+.database-header,
+.account-card,
+.empty-state,
+.icon-button,
+.primary-button,
+.secondary-button,
+.card-action,
+.spend-button,
+.expiry-option,
+.spend-input,
+.account-dialog {
+  border-radius: 0;
+  clip-path: polygon(
+    0 8px, 8px 8px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+}
+
+.database-view .account-card {
+  border-color: rgba(190, 207, 255, 0.2);
+  border-radius: 8px;
+  clip-path: none;
+  background: rgba(10, 14, 25, 0.96);
+  box-shadow: none;
+}
+
+.database-view .account-card .card-action,
+.database-view .account-card .spend-button,
+.database-view .account-card .spend-input {
+  border-radius: 6px;
+  clip-path: none;
+  background: rgba(190, 207, 255, 0.05);
+}
+
+.database-view .account-card .card-action {
+  border-color: transparent;
+  color: rgba(223, 230, 248, 0.75);
+}
+
+.database-view .account-card .card-action--danger {
+  color: #ff9aab;
+}
+
+.database-view .account-card .spend-input {
+  border-color: rgba(190, 207, 255, 0.14);
+}
+
+.database-view .account-card .spend-actions {
+  border-top: 1px solid rgba(190, 207, 255, 0.1);
+}
+
+.form-error {
+  min-height: 18px;
+  margin: 0;
+  color: #ff9aab;
+  font-size: 12px;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    --page-gutter: 10px;
+    padding: 18px var(--page-gutter);
+  }
+
+  .app-view--home .home-view {
+    margin-top: clamp(110px, 20vh, 180px);
+  }
+
+  .app-view {
+    gap: 18px;
+  }
+
+  .game-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .game-card {
+    min-height: clamp(92px, 13vh, 112px);
+    padding: 20px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .game-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .game-field--wide {
+    grid-column: auto;
+  }
+
+  .database-header {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .database-header .primary-button {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .account-sort {
+    justify-content: space-between;
+  }
+
+  .account-sort__select {
+    flex: 0 1 260px;
+    width: auto;
+  }
+
+  .account-card__header {
+    align-items: flex-start;
+  }
+
+  .account-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .account-card__actions {
+    gap: 6px;
+  }
+
+  .card-action {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .account-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .account-card:last-child:nth-child(2n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .game-card[data-game="blackrussia"] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::before,
+  .stage > canvas,
+  .brand-mark,
+  .brand-mark-wrap::after {
+    transition: none;
+    animation: none;
+  }
+}

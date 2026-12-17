@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06080f">
+  <title>FunBase</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <canvas role="img" aria-label="A spiral galaxy with FUNPAY in digital lettering, turning slowly"></canvas>
+    <div class="app-shell">
+      <div class="app-view" id="app-view"></div>
+      <footer class="brand-strip" aria-label="Логотипы">
+      <span class="brand-mark-wrap brand-mark-wrap--huawei">
+        <canvas class="brand-mark brand-mark--huawei" width="240" height="240" role="img" aria-label="Цифровой логотип Huawei"></canvas>
+      </span>
+      <span class="brand-mark-wrap brand-mark-wrap--arrows">
+        <canvas class="brand-mark brand-mark--arrows" width="240" height="240" role="img" aria-label="Цифровой логотип со стрелками"></canvas>
+      </span>
+      </footer>
+      <dialog class="account-dialog" id="account-dialog">
+        <form class="account-form" id="account-form">
+          <div class="dialog-heading">
+            <h2 id="account-form-title">Добавить аккаунт</h2>
+            <button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">×</button>
+          </div>
+          <label>
+            <span id="account-login-label">Логин AppGallery</span>
+            <input id="account-login" name="login" type="text" autocomplete="username" required>
+          </label>
+          <div class="form-row" id="form-row">
+            <label>
+              <span id="account-balance-label">Баланс купонов, ₽</span>
+              <input id="account-balance" name="balance" type="number" min="0" step="1" value="0" required>
+            </label>
+            <div class="expiry-field" id="expiry-field">
+              <span class="expiry-label">Срок купона (необязательно)</span>
+              <div class="expiry-options" role="group" aria-label="Срок купона">
+                <button class="expiry-option" type="button" data-expiry-days="3" aria-pressed="false">3 дн</button>
+                <button class="expiry-option" type="button" data-expiry-days="7" aria-pressed="false">7 дн</button>
+                <button class="expiry-option" type="button" data-expiry-days="none" aria-pressed="true">Без срока</button>
+              </div>
+            </div>
+            <input id="account-expiry" name="expiry" type="hidden">
+          </div>
+          <div class="game-fields" id="game-fields"></div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="secondary-button" type="button" data-close-dialog>Отмена</button>
+            <button class="primary-button" type="submit">Сохранить</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  </main>
+  <script src="script.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
